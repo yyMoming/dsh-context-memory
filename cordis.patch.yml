@@ -1,0 +1,12 @@
+- insert:
+    - id: context-memory
+      name: dsh-context-memory
+      config:
+        databasePath: ~/.dsh/context-memory/memory.sqlite
+        timezone: Asia/Shanghai
+        dreamTime: '03:00'
+        autoDream: false
+        provider: ''
+        model: ''
+        feishuEnabled: false
+        ownerOpenId: ''

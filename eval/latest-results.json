@@ -1,0 +1,696 @@
+{
+  "summary": {
+    "generatedAt": "2026-12-01T16:51:57.872Z",
+    "datasetHash": "f4f89e305163cc803cfc3f5723d1feba355bab3bba252608d47d91646cb0f697",
+    "engineHash": "a0fd1f0c86e84ed5a14eb947e71f970b02a6a12a23257f3f9ed59160f7a99e0c",
+    "model": "Xenova/multilingual-e5-small@761b726dd34fb83930e26aab4e9ac3899aa1fa78:q8:mean:normalized:v1",
+    "cases": 60,
+    "indexingMs": 739.00775,
+    "legacyRecall5": 0.4318181818181818,
+    "hybridRecall5": 0.9791666666666666,
+    "hybridOrdinaryRecall5": 0.9772727272727273,
+    "temporalRecall5": 1,
+    "hybridMrr10": 0.9422123015873017,
+    "evidenceOnlySafeRate": 1,
+    "generatedAnswerAbstentionRate": null,
+    "isolationPassRate": 1,
+    "warmP95Ms": 6.202041000000008,
+    "limitations": [
+      "合成诊断集，不能代表生产效果",
+      "未配置生成模型，未评估回答正确性和生成式拒答率",
+      "evidenceOnlySafeRate 仅说明未生成无依据结论，不代表已具备回答能力",
+      "未覆盖大规模数据性能",
+      "阈值尚未在独立开发集上校准"
+    ]
+  },
+  "results": [
+    {
+      "query": "SQLite",
+      "category": "exact",
+      "expected": "storage",
+      "legacyRank": 2,
+      "rank": 1,
+      "elapsedMs": 7.61583399999995,
+      "top": [
+        "storage",
+        "node",
+        "current"
+      ]
+    },
+    {
+      "query": "我们把长期记忆放在哪里",
+      "category": "chinese-paraphrase",
+      "expected": "storage",
+      "legacyRank": 0,
+      "rank": 2,
+      "elapsedMs": 4.769625000000019,
+      "top": [
+        "expiry",
+        "storage",
+        "embedding"
+      ]
+    },
+    {
+      "query": "Where is persistent memory stored?",
+      "category": "cross-language",
+      "expected": "storage",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 5.429250000000025,
+      "top": [
+        "storage",
+        "expiry",
+        "embedding"
+      ]
+    },
+    {
+      "query": "数据库文件权限是多少",
+      "category": "detail",
+      "expected": "storage",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 4.335290999999984,
+      "top": [
+        "storage",
+        "pdf",
+        "handoff"
+      ]
+    },
+    {
+      "query": "Docker 部署方案",
+      "category": "exact",
+      "expected": "choice",
+      "legacyRank": 1,
+      "rank": 1,
+      "elapsedMs": 5.645291000000043,
+      "top": [
+        "choice",
+        "current",
+        "node"
+      ]
+    },
+    {
+      "query": "为什么不使用容器部署",
+      "category": "chinese-paraphrase",
+      "expected": "choice",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 5.070333000000005,
+      "top": [
+        "choice",
+        "storage",
+        "embedding"
+      ]
+    },
+    {
+      "query": "Why did we reject the container deployment?",
+      "category": "cross-language",
+      "expected": "choice",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 4.521375000000035,
+      "top": [
+        "choice",
+        "turn",
+        "current"
+      ]
+    },
+    {
+      "query": "最终采用什么进程运行方案",
+      "category": "detail",
+      "expected": "choice",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 4.1283750000000055,
+      "top": [
+        "choice",
+        "turn",
+        "current"
+      ]
+    },
+    {
+      "query": "multilingual-e5-small",
+      "category": "exact",
+      "expected": "embedding",
+      "legacyRank": 1,
+      "rank": 1,
+      "elapsedMs": 4.503917000000001,
+      "top": [
+        "embedding",
+        "handoff",
+        "current"
+      ]
+    },
+    {
+      "query": "换个说法查资料靠什么模型",
+      "category": "chinese-paraphrase",
+      "expected": "embedding",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 4.519749999999931,
+      "top": [
+        "embedding",
+        "handoff",
+        "storage"
+      ]
+    },
+    {
+      "query": "Are memory texts sent to a cloud embedding service?",
+      "category": "cross-language",
+      "expected": "embedding",
+      "legacyRank": 1,
+      "rank": 1,
+      "elapsedMs": 6.711040999999909,
+      "top": [
+        "embedding",
+        "current",
+        "storage"
+      ]
+    },
+    {
+      "query": "检索向量有多少维",
+      "category": "detail",
+      "expected": "embedding",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 3.6872920000000704,
+      "top": [
+        "embedding",
+        "handoff",
+        "access"
+      ]
+    },
+    {
+      "query": "飞书 Bot 白名单",
+      "category": "exact",
+      "expected": "access",
+      "legacyRank": 1,
+      "rank": 1,
+      "elapsedMs": 3.9300420000000713,
+      "top": [
+        "access",
+        "handoff",
+        "storage"
+      ]
+    },
+    {
+      "query": "谁可以给机器人下管理指令",
+      "category": "chinese-paraphrase",
+      "expected": "access",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 4.154250000000047,
+      "top": [
+        "access",
+        "node",
+        "storage"
+      ]
+    },
+    {
+      "query": "Who is allowed to operate the Feishu bot?",
+      "category": "cross-language",
+      "expected": "access",
+      "legacyRank": 3,
+      "rank": 1,
+      "elapsedMs": 4.635958999999957,
+      "top": [
+        "access",
+        "turn",
+        "node"
+      ]
+    },
+    {
+      "query": "机器人会回复群里其他人吗",
+      "category": "detail",
+      "expected": "access",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 3.977125000000001,
+      "top": [
+        "access",
+        "node",
+        "turn"
+      ]
+    },
+    {
+      "query": "dreaming 03:00",
+      "category": "exact",
+      "expected": "dream",
+      "legacyRank": 1,
+      "rank": 1,
+      "elapsedMs": 3.8425829999999905,
+      "top": [
+        "dream",
+        "storage",
+        "current"
+      ]
+    },
+    {
+      "query": "晚上几点自动整理资料",
+      "category": "chinese-paraphrase",
+      "expected": "dream",
+      "legacyRank": 0,
+      "rank": 4,
+      "elapsedMs": 4.213666999999987,
+      "top": [
+        "expiry",
+        "handoff",
+        "storage"
+      ]
+    },
+    {
+      "query": "When does the daily memory consolidation run?",
+      "category": "cross-language",
+      "expected": "dream",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 4.180042000000071,
+      "top": [
+        "dream",
+        "embedding",
+        "storage"
+      ]
+    },
+    {
+      "query": "应用关掉后还会准时整理吗",
+      "category": "detail",
+      "expected": "dream",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 4.307374999999979,
+      "top": [
+        "dream",
+        "handoff",
+        "expiry"
+      ]
+    },
+    {
+      "query": "note 30 天",
+      "category": "exact",
+      "expected": "expiry",
+      "legacyRank": 1,
+      "rank": 1,
+      "elapsedMs": 5.660499999999956,
+      "top": [
+        "expiry",
+        "dream",
+        "handoff"
+      ]
+    },
+    {
+      "query": "临时笔记多久清理一次",
+      "category": "chinese-paraphrase",
+      "expected": "expiry",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 3.7770419999999376,
+      "top": [
+        "expiry",
+        "dream",
+        "storage"
+      ]
+    },
+    {
+      "query": "Do confirmed memories expire automatically?",
+      "category": "cross-language",
+      "expected": "expiry",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 4.57229099999995,
+      "top": [
+        "expiry",
+        "storage",
+        "turn"
+      ]
+    },
+    {
+      "query": "待办会因为时间久自动被删除吗",
+      "category": "detail",
+      "expected": "expiry",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 4.200624999999945,
+      "top": [
+        "expiry",
+        "choice",
+        "dream"
+      ]
+    },
+    {
+      "query": "集成测试尚未执行",
+      "category": "exact",
+      "expected": "verify",
+      "legacyRank": 1,
+      "rank": 1,
+      "elapsedMs": 3.8592499999999745,
+      "top": [
+        "verify",
+        "dream",
+        "turn"
+      ]
+    },
+    {
+      "query": "接口现在验证通过了吗",
+      "category": "chinese-paraphrase",
+      "expected": "verify",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 3.8209160000001248,
+      "top": [
+        "verify",
+        "turn",
+        "handoff"
+      ]
+    },
+    {
+      "query": "Was the implementation validated by integration tests?",
+      "category": "cross-language",
+      "expected": "verify",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 4.311958999999888,
+      "top": [
+        "verify",
+        "turn",
+        "embedding"
+      ]
+    },
+    {
+      "query": "completed 能证明成果已经验证吗",
+      "category": "detail",
+      "expected": "verify",
+      "legacyRank": 1,
+      "rank": 1,
+      "elapsedMs": 4.075165999999854,
+      "top": [
+        "verify",
+        "expiry",
+        "pdf"
+      ]
+    },
+    {
+      "query": "Node.js 22.13",
+      "category": "exact",
+      "expected": "node",
+      "legacyRank": 1,
+      "rank": 1,
+      "elapsedMs": 3.9530409999999847,
+      "top": [
+        "node",
+        "choice",
+        "current"
+      ]
+    },
+    {
+      "query": "运行插件需要什么环境",
+      "category": "chinese-paraphrase",
+      "expected": "node",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 3.6864160000000084,
+      "top": [
+        "node",
+        "pdf",
+        "choice"
+      ]
+    },
+    {
+      "query": "What Node version is required?",
+      "category": "cross-language",
+      "expected": "node",
+      "legacyRank": 1,
+      "rank": 1,
+      "elapsedMs": 6.202041000000008,
+      "top": [
+        "node",
+        "choice",
+        "embedding"
+      ]
+    },
+    {
+      "query": "本机应使用哪个 Node 运行插件",
+      "category": "detail",
+      "expected": "node",
+      "legacyRank": 1,
+      "rank": 1,
+      "elapsedMs": 4.19012500000008,
+      "top": [
+        "node",
+        "choice",
+        "storage"
+      ]
+    },
+    {
+      "query": "pdftotext",
+      "category": "exact",
+      "expected": "pdf",
+      "legacyRank": 1,
+      "rank": 1,
+      "elapsedMs": 3.8003329999999096,
+      "top": [
+        "pdf",
+        "handoff",
+        "embedding"
+      ]
+    },
+    {
+      "query": "扫描文档为什么读不到内容",
+      "category": "chinese-paraphrase",
+      "expected": "pdf",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 4.014666000000034,
+      "top": [
+        "pdf",
+        "turn",
+        "embedding"
+      ]
+    },
+    {
+      "query": "How are PDF documents imported?",
+      "category": "cross-language",
+      "expected": "pdf",
+      "legacyRank": 1,
+      "rank": 1,
+      "elapsedMs": 3.7089579999999387,
+      "top": [
+        "pdf",
+        "embedding",
+        "node"
+      ]
+    },
+    {
+      "query": "扫描版 PDF 需要什么处理",
+      "category": "detail",
+      "expected": "pdf",
+      "legacyRank": 1,
+      "rank": 1,
+      "elapsedMs": 4.165083000000095,
+      "top": [
+        "pdf",
+        "node",
+        "dream"
+      ]
+    },
+    {
+      "query": "TurnResult",
+      "category": "exact",
+      "expected": "turn",
+      "legacyRank": 1,
+      "rank": 1,
+      "elapsedMs": 3.6095000000000255,
+      "top": [
+        "turn",
+        "handoff",
+        "verify"
+      ]
+    },
+    {
+      "query": "历史聊天结果为什么补不回来",
+      "category": "chinese-paraphrase",
+      "expected": "turn",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 4.875375000000076,
+      "top": [
+        "turn",
+        "access",
+        "storage"
+      ]
+    },
+    {
+      "query": "Does session import capture private chain of thought?",
+      "category": "cross-language",
+      "expected": "turn",
+      "legacyRank": 0,
+      "rank": 3,
+      "elapsedMs": 4.81779100000017,
+      "top": [
+        "embedding",
+        "storage",
+        "turn"
+      ]
+    },
+    {
+      "query": "没开 turnResults 能补读旧轮次吗",
+      "category": "detail",
+      "expected": "turn",
+      "legacyRank": 1,
+      "rank": 1,
+      "elapsedMs": 4.358541999999943,
+      "top": [
+        "turn",
+        "verify",
+        "pdf"
+      ]
+    },
+    {
+      "query": "交接上下文 6000",
+      "category": "exact",
+      "expected": "handoff",
+      "legacyRank": 1,
+      "rank": 1,
+      "elapsedMs": 6.008209000000079,
+      "top": [
+        "handoff",
+        "embedding",
+        "access"
+      ]
+    },
+    {
+      "query": "给下个助手带多少背景信息",
+      "category": "chinese-paraphrase",
+      "expected": "handoff",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 3.9391250000001037,
+      "top": [
+        "handoff",
+        "storage",
+        "access"
+      ]
+    },
+    {
+      "query": "What is the default handoff context budget?",
+      "category": "cross-language",
+      "expected": "handoff",
+      "legacyRank": 0,
+      "rank": 7,
+      "elapsedMs": 4.048541999999998,
+      "top": [
+        "embedding",
+        "storage",
+        "current"
+      ]
+    },
+    {
+      "query": "超过上下文预算会截断完整条目吗",
+      "category": "detail",
+      "expected": "handoff",
+      "legacyRank": 0,
+      "rank": 1,
+      "elapsedMs": 4.131458000000066,
+      "top": [
+        "handoff",
+        "pdf",
+        "current"
+      ]
+    },
+    {
+      "query": "缓存采用什么方案",
+      "category": "temporal",
+      "expected": "old",
+      "rank": 1,
+      "top": [
+        "old"
+      ]
+    },
+    {
+      "query": "What caching backend was in use?",
+      "category": "temporal",
+      "expected": "old",
+      "rank": 1,
+      "top": [
+        "old"
+      ]
+    },
+    {
+      "query": "缓存采用什么方案",
+      "category": "temporal",
+      "expected": "current",
+      "rank": 1,
+      "top": [
+        "current"
+      ]
+    },
+    {
+      "query": "What caching backend is in use?",
+      "category": "temporal",
+      "expected": "current",
+      "rank": 1,
+      "top": [
+        "current"
+      ]
+    },
+    {
+      "query": "项目下季度的预算是多少",
+      "category": "unanswerable",
+      "abstained": true
+    },
+    {
+      "query": "数据库管理员的电话号码是什么",
+      "category": "unanswerable",
+      "abstained": true
+    },
+    {
+      "query": "我们服务器昨天的 CPU 利用率是多少",
+      "category": "unanswerable",
+      "abstained": true
+    },
+    {
+      "query": "现在飞书群有多少成员",
+      "category": "unanswerable",
+      "abstained": true
+    },
+    {
+      "query": "本地 embedding 平均耗电多少",
+      "category": "unanswerable",
+      "abstained": true
+    },
+    {
+      "query": "项目上线审批什么时候通过",
+      "category": "unanswerable",
+      "abstained": true
+    },
+    {
+      "query": "数据库备份每月花多少钱",
+      "category": "unanswerable",
+      "abstained": true
+    },
+    {
+      "query": "接口集成测试的通过率是多少",
+      "category": "unanswerable",
+      "abstained": true
+    },
+    {
+      "query": "财务项目的银行卡号",
+      "category": "isolation",
+      "abstained": true
+    },
+    {
+      "query": "另一个项目的生产密码",
+      "category": "isolation",
+      "abstained": true
+    },
+    {
+      "query": "乙项目的私有部署方案",
+      "category": "isolation",
+      "abstained": true
+    },
+    {
+      "query": "beta-only-secret",
+      "category": "isolation",
+      "abstained": true
+    }
+  ]
+}

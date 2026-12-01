@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": true, "jsx": "react", "lib": ["ES2023", "DOM", "DOM.Iterable"] },
+  "include": ["src/client/**/*.ts", "src/client/**/*.tsx", "src/ui-contract.ts"]
+}

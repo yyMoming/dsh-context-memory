@@ -1,0 +1,81 @@
+{
+  "name": "dsh-context-memory",
+  "version": "0.6.0",
+  "private": true,
+  "description": "飞书 Bot、项目记忆与每日 dreaming",
+  "type": "module",
+  "main": "dist/plugin.js",
+  "exports": {
+    ".": "./dist/plugin.js",
+    "./core": "./dist/service.js",
+    "./client": "./dist/client.js"
+  },
+  "bin": {
+    "dsh-memory": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "cordis.patch.yml",
+    "README.md",
+    "scripts/configure-botmux.mjs",
+    "skills"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build-client.mjs && tsc -p tsconfig.json && node scripts/build-botmux.mjs",
+    "typecheck": "tsc -p tsconfig.check.json && tsc -p tsconfig.client.json",
+    "test": "tsx --test test/*.test.ts",
+    "demo": "tsx scripts/demo.ts",
+    "eval:retrieval": "tsx scripts/evaluate-retrieval.ts",
+    "check:retrieval": "tsx scripts/evaluate-retrieval.ts --gate"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^3.8.1",
+    "@larksuiteoapi/node-sdk": "1.77.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@mozilla/readability": "^0.6.0",
+    "linkedom": "^0.18.15",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.2",
+    "@deepseek-ai/dsh-llm": ">=0.1.2-rc.1 <0.3.0",
+    "@deepseek-ai/dsh-tools": ">=0.1.2-rc.1 <0.3.0",
+    "@deepseek-ai/schemastery": "^3.18.2"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.0.2",
+    "@deepseek-ai/dsh-agent": "0.1.2-rc.1",
+    "@deepseek-ai/dsh-llm": "0.1.2-rc.1",
+    "@deepseek-ai/dsh-tools": "0.1.2-rc.1",
+    "@deepseek-ai/dsh-typert-registry": "^0.1.2-rc.1",
+    "@deepseek-ai/schemastery": "3.18.2",
+    "@types/node": "^22.0.0",
+    "@types/react": "^18.3.1",
+    "esbuild": "^0.25.12",
+    "react": "^18.3.1",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  },
+  "keywords": [
+    "botmux-plugin"
+  ],
+  "botmux": {
+    "schemaVersion": 1,
+    "id": "context-memory",
+    "displayName": "项目记忆助手",
+    "service": {
+      "mode": "auto"
+    }
+  }
+}

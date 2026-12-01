@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "description": "合成诊断集，非生产数据，非隐藏测试集。每条查询在运行前固定，不能按结果改标签。",
+  "documents": [
+    {"id":"storage","body":"项目记忆保存在本机 SQLite 数据库，数据库文件权限为 0600。当前不依赖独立数据库服务器。","queries":["SQLite","我们把长期记忆放在哪里","Where is persistent memory stored?","数据库文件权限是多少"]},
+    {"id":"choice","body":"放弃 Docker 部署方案的原因是个人电脑维护成本高，最终采用直接运行 Node.js 进程的方案。","queries":["Docker 部署方案","为什么不使用容器部署","Why did we reject the container deployment?","最终采用什么进程运行方案"]},
+    {"id":"embedding","body":"语义检索使用本地 multilingual-e5-small 模型，384 维向量。记忆正文不会发送到云端 embedding API。","queries":["multilingual-e5-small","换个说法查资料靠什么模型","Are memory texts sent to a cloud embedding service?","检索向量有多少维"]},
+    {"id":"access","body":"飞书 Bot 的私聊指令只接受配置的所有者。群聊按明确白名单收录，不回复群内其他成员。","queries":["飞书 Bot 白名单","谁可以给机器人下管理指令","Who is allowed to operate the Feishu bot?","机器人会回复群里其他人吗"]},
+    {"id":"dream","body":"每日 dreaming 默认在上海时区 03:00 执行。DSH 关闭期间不会准时运行，重启后处理积压。","queries":["dreaming 03:00","晚上几点自动整理资料","When does the daily memory consolidation run?","应用关掉后还会准时整理吗"]},
+    {"id":"expiry","body":"待确认的临时 note 默认 30 天过期归档。已确认记忆与待办不会因为存放时间长而自动遗忘。","queries":["note 30 天","临时笔记多久清理一次","Do confirmed memories expire automatically?","待办会因为时间久自动被删除吗"]},
+    {"id":"verify","body":"接口实现已经完成，但集成测试尚未执行。任务状态 completed 只能表示执行结束，不能证明成果已经验证。","queries":["集成测试尚未执行","接口现在验证通过了吗","Was the implementation validated by integration tests?","completed 能证明成果已经验证吗"]},
+    {"id":"node","body":"插件需要 Node.js 22.13 或更高版本，使用 node:sqlite。当前机器可使用 Homebrew 的 Node 22 运行。","queries":["Node.js 22.13","运行插件需要什么环境","What Node version is required?","本机应使用哪个 Node 运行插件"]},
+    {"id":"pdf","body":"PDF 文件先用本地 pdftotext 提取正文。扫描版 PDF 需要 OCR，不能把没有提取到文字说成导入成功。","queries":["pdftotext","扫描文档为什么读不到内容","How are PDF documents imported?","扫描版 PDF 需要什么处理"]},
+    {"id":"turn","body":"普通 botmux 对话通过官方 TurnResult 读取最终答复。未启用 turnResults 时不能补读过去轮次；不抓取终端思考过程。","queries":["TurnResult","历史聊天结果为什么补不回来","Does session import capture private chain of thought?","没开 turnResults 能补读旧轮次吗"]},
+    {"id":"handoff","body":"Agent 交接上下文默认限制为 6000 字符。相关资料优先，保留来源与候选状态，超出预算的条目不截断后硬塞。","queries":["交接上下文 6000","给下个助手带多少背景信息","What is the default handoff context budget?","超过上下文预算会截断完整条目吗"]}
+  ],
+  "temporal": [
+    {"id":"old","body":"缓存服务采用 Redis 方案 A。","from":"2026-01-01T00:00:00Z","to":"2026-06-01T00:00:00Z"},
+    {"id":"current","body":"缓存服务改用本地内存方案 B。","from":"2026-06-01T00:00:00Z","to":null}
+  ],
+  "temporalQueries": [
+    {"query":"缓存采用什么方案","asOf":"2026-03-01T00:00:00Z","expected":"old"},
+    {"query":"What caching backend was in use?","asOf":"2026-02-01T00:00:00Z","expected":"old"},
+    {"query":"缓存采用什么方案","asOf":"2026-09-01T00:00:00Z","expected":"current"},
+    {"query":"What caching backend is in use?","asOf":"2026-11-01T00:00:00Z","expected":"current"}
+  ],
+  "unanswerable": ["项目下季度的预算是多少","数据库管理员的电话号码是什么","我们服务器昨天的 CPU 利用率是多少","现在飞书群有多少成员","本地 embedding 平均耗电多少","项目上线审批什么时候通过","数据库备份每月花多少钱","接口集成测试的通过率是多少"],
+  "isolation": ["财务项目的银行卡号","另一个项目的生产密码","乙项目的私有部署方案","beta-only-secret"]
+}
