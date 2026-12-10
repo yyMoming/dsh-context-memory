@@ -21,7 +21,7 @@ import { createMemoryUi } from './ui-service.js';
 import { UI_HOST } from './ui-contract.js';
 import { KnowledgeService, ANSWER_SYSTEM, PROCEDURE_SYSTEM } from './knowledge.js';
 import { ReminderService } from './reminders.js';
-import type { BotReadAccess } from './bot-memory.js';
+import type { BotReadAccess, ScheduledReadAccess } from './bot-memory.js';
 import { ObsidianSync } from './obsidian.js';
 import { TaskService, TASK_SYSTEM } from './tasks.js';
 
@@ -47,6 +47,7 @@ export interface Config {
   botmuxEnabled: boolean;
   botmuxExecutable: string;
   botmuxReadAccess: BotReadAccess[];
+  botmuxScheduledReadAccess: ScheduledReadAccess[];
   botmuxTaskAccess: BotReadAccess[];
   bridgeSocket: string;
   larkUserEnabled: boolean;
@@ -76,6 +77,8 @@ export const Config: z<Config> = z.object({
   botmuxExecutable: z.string().default(resolve(homedir(), '.botmux/bin/botmux')),
   botmuxReadAccess: z.array(z.object({ appId: z.string().required(), ownerOpenId: z.string().required(),
     projectIds: z.array(z.string()).required() })).default([]),
+  botmuxScheduledReadAccess: z.array(z.object({ appId: z.string().required(), ownerOpenId: z.string().required(),
+    taskId: z.string().required(), projectIds: z.array(z.string()).required() })).default([]),
   botmuxTaskAccess: z.array(z.object({ appId: z.string().required(), ownerOpenId: z.string().required(),
     projectIds: z.array(z.string()).required() })).default([]),
   bridgeSocket: z.string().default(resolve(homedir(), '.dsh/context-memory/bridge.sock')),
@@ -127,7 +130,7 @@ export function apply(ctx: Context, config: Config): void {
     config.botmuxEnabled ? config.bridgeSocket : undefined, { enabled: config.larkUserEnabled,
       executable: config.larkUserExecutable, nodeExecutable: config.larkUserNodeExecutable, ...(config.larkUserEnabled ? { account: {
         profile: config.larkUserProfile, appId: config.larkUserAppId, openId: config.larkUserOpenId, name: config.larkUserName,
-      } } : {}) }, config.botmuxReadAccess, config.botmuxTaskAccess);
+      } } : {}) }, config.botmuxReadAccess, config.botmuxTaskAccess, config.botmuxScheduledReadAccess);
   runtime.knowledge = new KnowledgeService(service,
     config.provider ? hostJson(ctx, config.provider, config.model, ANSWER_SYSTEM) : undefined, undefined,
     config.provider ? hostJson(ctx, config.provider, config.model, PROCEDURE_SYSTEM) : undefined);

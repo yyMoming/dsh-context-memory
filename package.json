@@ -1,6 +1,6 @@
 {
   "name": "dsh-context-memory",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "description": "飞书 Bot、项目记忆与每日 dreaming",
   "type": "module",

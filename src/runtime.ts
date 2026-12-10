@@ -10,7 +10,7 @@ import { DocumentImporter } from './documents.js';
 import { ReminderService } from './reminders.js';
 import { LarkUserGroups, type UserGroupOptions } from './lark-user-groups.js';
 import { InsightStatisticsService } from './statistics.js';
-import { BotMemoryReader, type BotReadAccess } from './bot-memory.js';
+import { BotMemoryReader, type BotReadAccess, type ScheduledReadAccess } from './bot-memory.js';
 import { TaskService } from './tasks.js';
 import { BotTasks } from './bot-tasks.js';
 
@@ -36,13 +36,13 @@ export class MemoryRuntime {
   private readonly controller = new AbortController();
   private refreshing = false;
   constructor(readonly memory: MemoryService, analyze?: Analyze,
-    executable = join(homedir(), '.botmux/bin/botmux'), socketPath?: string, userGroups?: UserGroupOptions, readAccess: BotReadAccess[] = [], taskAccess: BotReadAccess[] = []) {
+    executable = join(homedir(), '.botmux/bin/botmux'), socketPath?: string, userGroups?: UserGroupOptions, readAccess: BotReadAccess[] = [], taskAccess: BotReadAccess[] = [], scheduledAccess: ScheduledReadAccess[] = []) {
     this.insights = new InsightService(memory, analyze);
     this.botmux = new BotmuxConnector(memory, executable, socketPath);
     this.knowledge = new KnowledgeService(memory);
-    this.botMemory = new BotMemoryReader(() => this.knowledge, readAccess);
+    this.botMemory = new BotMemoryReader(() => this.knowledge, readAccess, scheduledAccess);
     this.tasks = new TaskService(memory);
-    this.botTasks = new BotTasks(() => this.tasks, readAccess, taskAccess);
+    this.botTasks = new BotTasks(() => this.tasks, readAccess, taskAccess, scheduledAccess);
     this.agents = new AgentService(this.botmux, join(homedir(), '.dsh/context-memory/tasks'), undefined, undefined,
       (projectId, appId, task) => this.knowledge.contextAcross(this.botMemory.agentProjects(appId, projectId), task, 10000, this.controller.signal));
     this.sessions = new SessionImporter(memory);

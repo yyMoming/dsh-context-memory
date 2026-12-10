@@ -31,7 +31,7 @@ export function createBotMemoryMcp(read = (payload: unknown, signal?: AbortSigna
       const taskOperation = request.params.name === 'memory_tasks' ? 'list' : request.params.name === 'memory_task_update' ? 'update' : undefined;
       if (!operation && !taskOperation) throw new Error('未知记忆工具');
       const caller = botReadRequestSchema.shape.caller.safeParse(request.params._meta?.botmuxTrustedCaller);
-      if (!caller.success) return { isError: true, content: [{ type: 'text', text: '本轮缺少可核验的真人发起人身份，未读取记忆。自动任务和无群会话不默认继承私聊授权。' }] };
+      if (!caller.success) return { isError: true, content: [{ type: 'text', text: '本轮缺少可核验的真人身份或定时任务身份，未读取记忆。定时任务需要单独的任务级只读授权。' }] };
       // Only the BotMux gateway may stamp this namespace. Never accept identity in arguments.
       const result = taskOperation ? await tasks({ operation: taskOperation, args: request.params.arguments ?? {},
         caller: request.params._meta?.botmuxTrustedCaller }, extra.signal) : await read({ operation, args: request.params.arguments ?? {}, caller: caller.data }, extra.signal);

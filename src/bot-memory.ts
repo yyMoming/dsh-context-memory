@@ -6,25 +6,64 @@ const id = z.string().min(1).max(160);
 export const botReadAccessSchema = z.object({ appId: id, ownerOpenId: id,
   projectIds: z.array(z.string().min(1).max(80)).min(1).max(20) }).strict();
 export type BotReadAccess = z.infer<typeof botReadAccessSchema>;
+export const scheduledReadAccessSchema = botReadAccessSchema.extend({ taskId: id });
+export type ScheduledReadAccess = z.infer<typeof scheduledReadAccessSchema>;
 const callerSchema = z.object({ requestLarkAppId: id, requestUserOpenId: id,
-  senderType: z.literal('user'), source: z.undefined().optional() });
+  senderType: z.literal('user'), source: z.literal('schedule_creator').optional(),
+  taskId: id.optional(), turnId: id.optional() }).superRefine((caller, ctx) => {
+    if (caller.source === 'schedule_creator' ? !caller.taskId || !caller.turnId : caller.taskId !== undefined) {
+      ctx.addIssue({ code: 'custom', message: '定时读取需要可信任务和轮次标识' });
+    }
+  });
 export const botReadRequestSchema = z.object({ caller: callerSchema, operation: z.enum(['status', 'search', 'context', 'source']),
   args: z.object({ projectId: z.string().min(1).max(80).optional(), query: z.string().min(1).max(2000).optional(),
     sourceId: z.string().min(1).max(300).optional() }).strict() }).strict();
 
+export function validateScheduledAccess(access: BotReadAccess[], raw: ScheduledReadAccess[]) {
+  const grants = z.array(scheduledReadAccessSchema).parse(raw);
+  const keys = new Set<string>();
+  for (const grant of grants) {
+    const key = `${grant.appId}:${grant.ownerOpenId}:${grant.taskId}`;
+    if (keys.has(key)) throw new Error('同一 Bot、用户和定时任务只能配置一次读取范围');
+    keys.add(key);
+    const parent = access.find(item => item.appId === grant.appId && item.ownerOpenId === grant.ownerOpenId);
+    if (!parent || grant.projectIds.some(projectId => !parent.projectIds.includes(projectId))) {
+      throw new Error('定时读取范围必须属于同一用户已授权的可读项目');
+    }
+  }
+  return grants;
+}
+
+export function botReadProjects(caller: z.infer<typeof callerSchema>, access: BotReadAccess[], scheduled: ScheduledReadAccess[], projectId?: string) {
+  const grant = (caller.source === 'schedule_creator' ? scheduled.filter(item => item.taskId === caller.taskId) : access)
+    .find(item => item.appId === caller.requestLarkAppId && item.ownerOpenId === caller.requestUserOpenId);
+  if (!grant) throw new Error('此 Bot、发起人或定时任务没有记忆读取授权');
+  // Recheck the current parent grant as well; delegation cannot outlive a revoked scope.
+  const parent = access.find(item => item.appId === grant.appId && item.ownerOpenId === grant.ownerOpenId);
+  if (!parent || grant.projectIds.some(id => !parent.projectIds.includes(id))) throw new Error('读取授权已撤销');
+  if (projectId && !grant.projectIds.includes(projectId)) throw new Error('请求的项目不在授权范围');
+  return projectId ? [projectId] : [...new Set(grant.projectIds)];
+}
+
 /** Gateway-stamped caller identity is forwarded only by the local stdio adapter. */
 export class BotMemoryReader {
   readonly access: BotReadAccess[];
-  constructor(private readonly knowledge: () => KnowledgeService, access: BotReadAccess[] = []) {
+  readonly scheduledAccess: ScheduledReadAccess[];
+  constructor(private readonly knowledge: () => KnowledgeService, access: BotReadAccess[] = [], scheduledAccess: ScheduledReadAccess[] = []) {
     this.access = z.array(botReadAccessSchema).parse(access);
+    this.scheduledAccess = validateScheduledAccess(this.access, scheduledAccess);
     const keys = this.access.map(item => `${item.appId}:${item.ownerOpenId}`);
     if (new Set(keys).size !== keys.length) throw new Error('同一 Bot 和用户只能配置一次读取范围');
     const store = this.knowledge().memory.store;
     for (const entry of this.access) for (const project of entry.projectIds) store.project(project);
     store.db.exec(`CREATE TABLE IF NOT EXISTS botmux_memory_reads (
       id TEXT PRIMARY KEY, appId TEXT NOT NULL, operation TEXT NOT NULL,
-      projectIds TEXT NOT NULL, sourceIds TEXT NOT NULL, createdAt TEXT NOT NULL
+      projectIds TEXT NOT NULL, sourceIds TEXT NOT NULL, createdAt TEXT NOT NULL,
+      source TEXT NOT NULL DEFAULT 'im', taskId TEXT
     )`);
+    const columns = store.db.prepare('PRAGMA table_info(botmux_memory_reads)').all().map(row => row.name);
+    if (!columns.includes('source')) store.db.exec("ALTER TABLE botmux_memory_reads ADD COLUMN source TEXT NOT NULL DEFAULT 'im'");
+    if (!columns.includes('taskId')) store.db.exec('ALTER TABLE botmux_memory_reads ADD COLUMN taskId TEXT');
   }
 
   commandProjects(appId: string, ownerOpenId: string, boundProject: string): string[] {
@@ -39,12 +78,8 @@ export class BotMemoryReader {
 
   async read(raw: unknown, signal?: AbortSignal): Promise<unknown> {
     const request = botReadRequestSchema.parse(raw);
-    const { requestLarkAppId: appId, requestUserOpenId: ownerOpenId } = request.caller;
-    const grant = this.access.find(item => item.appId === appId && item.ownerOpenId === ownerOpenId);
-    if (!grant) throw new Error('此 Bot 或发起人没有记忆读取授权');
-    const ids = [...new Set(grant.projectIds)];
-    if (request.args.projectId && !ids.includes(request.args.projectId)) throw new Error('请求的项目不在授权范围');
-    const projects = request.args.projectId ? [request.args.projectId] : ids;
+    const { requestLarkAppId: appId } = request.caller;
+    const projects = botReadProjects(request.caller, this.access, this.scheduledAccess, request.args.projectId);
     const knowledge = this.knowledge();
     const store = knowledge.memory.store;
     let result: unknown;
@@ -73,8 +108,8 @@ export class BotMemoryReader {
       result = request.operation === 'search' ? { evidence } : { context: knowledge.formatContext(projects, evidence, 10000) };
     }
     signal?.throwIfAborted();
-    store.db.prepare('INSERT INTO botmux_memory_reads VALUES(?,?,?,?,?,?)').run(randomUUID(), appId,
-      request.operation, JSON.stringify(projects), JSON.stringify(sourceIds), new Date().toISOString());
+    store.db.prepare('INSERT INTO botmux_memory_reads(id,appId,operation,projectIds,sourceIds,createdAt,source,taskId) VALUES(?,?,?,?,?,?,?,?)').run(randomUUID(), appId,
+      request.operation, JSON.stringify(projects), JSON.stringify(sourceIds), new Date().toISOString(), request.caller.source ?? 'im', request.caller.taskId ?? null);
     return { projects, generatedAt: new Date().toISOString(), data: result };
   }
 }

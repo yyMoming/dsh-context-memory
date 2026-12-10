@@ -112,6 +112,18 @@ botmuxReadAccess:
 
 `ownerOpenId` 必须由该 Bot 的应用签发，不能拿飞书采集应用下的用户标识替代。MCP 只接受 BotMux Gateway 注入的本轮真人身份，缺少身份、其他 Bot、其他用户或未授权项目均拒绝。自动任务和无群会话不继承私聊权限。MCP 检查只约束工具调用，不会改变 Coding Agent 原有的操作系统文件权限。
 
+需要定时总结时，在同一配置内增加独立的 `botmuxScheduledReadAccess`。每条授权固定 Bot、创建者、任务 ID 和项目子集，项目必须已经属于该用户的 `botmuxReadAccess`：
+
+```yaml
+botmuxScheduledReadAccess:
+  - appId: cli_memory_bot
+    ownerOpenId: ou_owner_under_memory_bot
+    taskId: 4afad446
+    projectIds: [toolbox, feishu-inbox]
+```
+
+定时入口仅信任 Gateway 的 `_meta.botmuxTrustedCaller`，要求 `source: schedule_creator`、真人创建者、任务 ID 和当前轮次 ID。模型参数或提示词不能提供身份；其他任务、失败自动重试、无身份轮次仍拒绝。定时授权仅允许记忆检索和待办列表，不返回用于状态更新的最新本人消息，`memory_task_update` 始终拒绝自动轮次。读取审计记录定时来源和任务 ID；撤销配置并重载后立即停止该任务的后续读取。首次配置需要重载 DSH，并冷启动使用旧 MCP 产物的会话。
+
 `/memory search`、`/memory context 当前任务` 和 `/memory ask 问题` 沿用同一授权范围。资料写入仍按原对话绑定项目保存，不会因跨项目读取而迁移历史。通过记忆中心启动的智能体任务会在启动前取得授权范围的 RAG 上下文。普通对话由插件 Skill 引导模型按需调用 MCP；BotMux 的同步 hook 仅支持放行或拒绝，不支持把检索结果追加到消息。
 
 更新插件后，旧 CLI 会话不会热加载 MCP。可以用 `botmux suspend 会话ID` 保留历史并挂起，下条飞书消息会冷启动并续接原上下文；新会话会直接加载工具。DSH 必须保持运行。没有命中或桥接不可用时，Bot 应说明证据不足，不改用直接查库绕过范围。

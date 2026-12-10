@@ -1,30 +1,36 @@
 import { z } from 'zod';
-import type { BotReadAccess } from './bot-memory.js';
-import { botReadRequestSchema } from './bot-memory.js';
+import type { BotReadAccess, ScheduledReadAccess } from './bot-memory.js';
+import { botReadRequestSchema, botReadProjects, validateScheduledAccess } from './bot-memory.js';
 import type { TaskService } from './tasks.js';
 import { explicitTaskStatement } from './tasks.js';
 import { taskProgress, taskStateSchema } from './task-state.js';
 import { isoTime } from './types.js';
 
-const requestSchema = z.object({ caller: botReadRequestSchema.shape.caller.extend({ turnId: z.string().min(1).max(160).optional() }),
+const requestSchema = z.object({ caller: botReadRequestSchema.shape.caller,
   operation: z.enum(['list', 'update']), args: z.object({ projectId: z.string().min(1).max(80).optional(), memoryId: z.string().min(1).max(80).optional(),
     sourceId: z.string().min(1).max(300).optional(), state: taskStateSchema.optional(), version: z.number().int().nonnegative().optional(), dueAt: z.string().nullable().optional() }).strict() }).strict();
 
 /** Reading grants never implicitly grant status writes. Only the explicitly configured owner may update. */
 export class BotTasks {
-  constructor(private readonly tasks: () => TaskService, private readonly readAccess: BotReadAccess[], private readonly writeAccess: BotReadAccess[]) {
+  private readonly scheduledAccess: ScheduledReadAccess[];
+  constructor(private readonly tasks: () => TaskService, private readonly readAccess: BotReadAccess[], private readonly writeAccess: BotReadAccess[], scheduledAccess: ScheduledReadAccess[] = []) {
+    this.scheduledAccess = validateScheduledAccess(readAccess, scheduledAccess);
     for (const entry of writeAccess) if (!entry.projectIds.length || entry.projectIds.some(id => !readAccess.some(read =>
       read.appId === entry.appId && read.ownerOpenId === entry.ownerOpenId && read.projectIds.includes(id)))) throw new Error('待办更新范围必须属于同一用户已授权的可读项目');
   }
   async handle(raw: unknown, signal?: AbortSignal) {
     const request = requestSchema.parse(raw);
     const { caller, args } = request;
+    if (request.operation === 'update' && caller.source) throw new Error('定时任务只读，禁止自动更新待办');
     const grant = (request.operation === 'list' ? this.readAccess : this.writeAccess)
       .find(item => item.appId === caller.requestLarkAppId && item.ownerOpenId === caller.requestUserOpenId);
     if (!grant || args.projectId && !grant.projectIds.includes(args.projectId)) throw new Error('没有待办操作权限');
-    const projects = args.projectId ? [args.projectId] : grant.projectIds;
+    const projects = request.operation === 'list'
+      ? botReadProjects(caller, this.readAccess, this.scheduledAccess, args.projectId)
+      : args.projectId ? [args.projectId] : grant.projectIds;
     const tasks = this.tasks();
     if (request.operation === 'list') {
+      if (caller.source) return { tasks: projects.flatMap(id => tasks.list(id)), latestUserMessage: null };
       const latest = tasks.memory.store.db.prepare(`SELECT id,projectId,body,occurredAt FROM sources WHERE origin='botmux-feishu'
         AND actor=? AND json_extract(locator,'$.appId')=? AND id NOT IN (SELECT sourceId FROM revoked_sources)
         ORDER BY seq DESC LIMIT 1`).get(caller.requestUserOpenId, caller.requestLarkAppId);
