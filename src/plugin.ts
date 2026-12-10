@@ -158,7 +158,7 @@ export function apply(ctx: Context, config: Config): void {
     const text = await runtime.knowledge.context(project.id, task, config.contextMaxChars, signal);
     seen.set(agent, revision);
     return { ...decision, messages: [...decision.messages, createUserMessage({
-      content: [{ type: 'text', text }], source: { kind: 'plugin', plugin: name,
+      content: [{ type: 'text', text }], source: { kind: 'context-memory',
         form: 'snapshot', sections: [{ name: 'project-memory', text }] },
     })] };
   });

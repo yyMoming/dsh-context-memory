@@ -1,6 +1,12 @@
-import { createUserMessage } from '@deepseek-ai/dsh-llm';
+import { createUserMessage, type ContextFormed } from '@deepseek-ai/dsh-llm';
 import type { Context } from '@deepseek-ai/cordis';
 import type { Dreamer } from './types.js';
+
+declare module '@deepseek-ai/dsh-llm' {
+  interface MessageSourceMap {
+    'context-memory': { kind: 'context-memory' } & ContextFormed;
+  }
+}
 
 export class ModelCallError extends Error {
   readonly code: string;
@@ -43,7 +49,7 @@ export function hostJson(ctx: Context, provider: string, model: string, system: 
     let finished = false;
     for await (const chunk of ctx.llm.stream({ provider, model, system,
       messages: [createUserMessage({ content: [{ type: 'text', text: JSON.stringify(input) }],
-        source: { kind: 'plugin', plugin: 'context-memory', form: 'recall' } })],
+        source: { kind: 'context-memory', form: 'recall' } })],
       maxTokens: options.maxTokens ?? 6000, signal: combined })) {
       if (chunk.type === 'text-delta') text += chunk.text;
       if (text.length > 64000) throw new Error('dreaming 输出超过限制');
